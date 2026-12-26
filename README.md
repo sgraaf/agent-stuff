@@ -23,6 +23,7 @@ pi install /path/to/agent-stuff
 | `extensions/files.ts` | `/files` and `ctrl+shift+o` browse Git and session-referenced files with reveal, open, edit, and diff actions; `ctrl+shift+r` reveals the latest existing file reference in the file manager. |
 | `extensions/prompt-editor.ts` | `/mode`, `ctrl+shift+m`, and `ctrl+space` manage persistent model/thinking modes with editor-border labels and cross-session prompt history. |
 | `extensions/shell/index.ts` | Overrides `bash` to route Python, pip, and Poetry workflows through `uv` and delegate `pre-commit` to `prek`, using extension-local shared shims and spawn-time blocks. |
+| `extensions/subagent.ts` | Runs one delegated task at a time in an observable tmux-backed Pi child, with live pane previews, attach/capture/cleanup commands, model overrides, and preserved child sessions. |
 
 ## Credits
 
@@ -50,3 +51,6 @@ pi install /path/to/agent-stuff
   - All command shims are small regular-file launchers around one shared dispatcher instead of separate copies, so npm packages retain every command. The `python3` shim uses the same corrected interpreter fallback as `python`; the source `python3` script accidentally searched for `python3` again in its final fallback.
   - `pre-commit` now executes `prek`, passing through arguments such as `run --all-files`, rather than invoking the Python pre-commit package.
   - PATH shims remain bypassable via explicit command paths. Spawn-time blocks cover recognized Python workflows, including explicit interpreter paths, but explicit paths to `pre-commit` are not rewritten and therefore bypass `prek`.
+- [`extensions/subagent.ts`](extensions/subagent.ts) is adapted from [Armin Ronacher's `subagent.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/subagent.ts), licensed under [Apache-2.0](https://github.com/mitsuhiko/agent-stuff/blob/main/LICENSE). Behavioural and design deviations:
+  - There are no intentional behavioural deviations.
+  - Pi 1.12's declared `agent_settled` overload replaces the source's `pi.on` compatibility cast. Repository lint conformance also applies formatting/import ordering, type aliases, module-scope regular expressions, and an explicit `Stats` annotation; these are design-only changes.
