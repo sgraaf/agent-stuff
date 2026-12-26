@@ -1,0 +1,7 @@
+__pycache__/
+.DS_Store
+.ruff_cache/
+.venv/
+*.pyc
+node_modules/
+uv.lock

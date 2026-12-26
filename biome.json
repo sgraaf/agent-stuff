@@ -1,0 +1,43 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "files": {
+    "includes": ["extensions/**"]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "tab",
+    "lineWidth": 100
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+        "preset": "recommended",
+        "style": {
+            "noNonNullAssertion": "error",
+            "useConsistentTypeDefinitions": {
+                "level": "error",
+                "options": {"style": "type"}
+            }
+        },
+        "suspicious": {
+            "noExplicitAny": "error"
+        },
+        "performance": {
+            "useTopLevelRegex": "error"
+        }
+    }
+  },
+  "javascript": {
+    "formatter": {
+        "quoteStyle": "double"
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+        "source": {
+            "organizeImports": "on"
+        }
+    }
+  }
+}
