@@ -20,6 +20,7 @@ pi install /path/to/agent-stuff
 | --- | --- |
 | `extensions/answer.ts` | `/answer [provider/]model` and `ctrl+.` extract questions from the last assistant message into an interactive Q&A flow, using `mistral-5-nano` by default. |
 | `extensions/btw.ts` | `/btw` opens a scrollable right-half side chat, `/btw <question>` asks immediately, `/btw inject` folds a summary into the main chat, and `/btw reset` clears the side thread. |
+| `extensions/files.ts` | `/files` and `ctrl+shift+o` browse Git and session-referenced files with reveal, open, edit, and diff actions; `ctrl+shift+r` reveals the latest existing file reference in the file manager. |
 
 ## Credits
 
@@ -33,3 +34,6 @@ pi install /path/to/agent-stuff
   - The capturing overlay occupies the right half of the screen at full height minus the footer row, rather than forming an 80% centered box, so the main chat remains visible.
   - `/btw` reopens the existing thread without a continuation/reset prompt. Injection and reset are explicit command arguments, and closing the pane no longer opens another prompt.
   - The complete transcript uses `ScrollView` with PageUp/PageDown and fullscreen mousewheel support instead of showing only the last six exchanges. Streaming follows the end only while the reader is there, and the typed draft survives closing and reopening the pane.
+- [`extensions/files.ts`](extensions/files.ts) is adapted from [Armin Ronacher's `files.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/files.ts), licensed under [Apache-2.0](https://github.com/mitsuhiko/agent-stuff/blob/main/LICENSE). Behavioural and design deviations:
+  - The macOS-only Quick Look action is removed. `ctrl+shift+r` now reveals the latest existing file reference in the platform's file manager instead of opening Quick Look, and the browser's reveal action is labelled **Reveal in file manager** rather than **Reveal in Finder**.
+  - Custom pickers require Pi 1.12's `tui` mode rather than every UI-capable mode (RPC has UI but no `ctx.ui.custom()`). They also propagate focus to the search input, capture list viewport input, and report blocked/question status using Pi 1.12's custom-component APIs.
