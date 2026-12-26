@@ -21,6 +21,7 @@ pi install /path/to/agent-stuff
 | `extensions/answer.ts` | `/answer [provider/]model` and `ctrl+.` extract questions from the last assistant message into an interactive Q&A flow, using `mistral-5-nano` by default. |
 | `extensions/btw.ts` | `/btw` opens a scrollable right-half side chat, `/btw <question>` asks immediately, `/btw inject` folds a summary into the main chat, and `/btw reset` clears the side thread. |
 | `extensions/files.ts` | `/files` and `ctrl+shift+o` browse Git and session-referenced files with reveal, open, edit, and diff actions; `ctrl+shift+r` reveals the latest existing file reference in the file manager. |
+| `extensions/prompt-editor.ts` | `/mode`, `ctrl+shift+m`, and `ctrl+space` manage persistent model/thinking modes with editor-border labels and cross-session prompt history. |
 
 ## Credits
 
@@ -37,3 +38,8 @@ pi install /path/to/agent-stuff
 - [`extensions/files.ts`](extensions/files.ts) is adapted from [Armin Ronacher's `files.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/files.ts), licensed under [Apache-2.0](https://github.com/mitsuhiko/agent-stuff/blob/main/LICENSE). Behavioural and design deviations:
   - The macOS-only Quick Look action is removed. `ctrl+shift+r` now reveals the latest existing file reference in the platform's file manager instead of opening Quick Look, and the browser's reveal action is labelled **Reveal in file manager** rather than **Reveal in Finder**.
   - Custom pickers require Pi 1.12's `tui` mode rather than every UI-capable mode (RPC has UI but no `ctx.ui.custom()`). They also propagate focus to the search input, capture list viewport input, and report blocked/question status using Pi 1.12's custom-component APIs.
+- [`extensions/prompt-editor.ts`](extensions/prompt-editor.ts) is adapted from [Armin Ronacher's `prompt-editor.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/prompt-editor.ts), licensed under [Apache-2.0](https://github.com/mitsuhiko/agent-stuff/blob/main/LICENSE). Behavioural and design deviations:
+  - Pi 1.12 public APIs replace hard-coded paths and older internal assumptions: `getAgentDir()`, `CONFIG_DIR_NAME`, typed session entries, the complete `ThinkingLevel` union (including `max`), and `thinking_level_select` are used. Manual thinking changes now enter the non-persisted **custom** overlay like manual model changes.
+  - Model picking uses `ctx.scopedModels`, `ctx.modelRegistry`, and `ctx.ui.select()`. Pi 1.12's `ModelSelectorComponent` requires the private `ModelRuntime`, which is not exposed to extensions; the public picker also works in RPC mode.
+  - The custom editor is installed only in TUI mode. It copies cached render lines and recomputes border colours through a provider on every render instead of monkey-patching and locking `CustomEditor.borderColor`.
+  - Project modes are read only for trusted projects. Prompt history uses `ctx.sessionManager.getSessionDir()` (including custom session directories), the session parser, and both string and text-block user message content.
