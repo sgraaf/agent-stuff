@@ -19,6 +19,7 @@ pi install /path/to/agent-stuff
 | Path | Description |
 | --- | --- |
 | `extensions/answer.ts` | `/answer [provider/]model` and `ctrl+.` extract questions from the last assistant message into an interactive Q&A flow, using `mistral-5-nano` by default. |
+| `extensions/btw.ts` | `/btw` opens a scrollable right-half side chat, `/btw <question>` asks immediately, `/btw inject` folds a summary into the main chat, and `/btw reset` clears the side thread. |
 
 ## Credits
 
@@ -27,3 +28,8 @@ pi install /path/to/agent-stuff
   - The extraction prompt and schema also collect finite answer options. Questions with options use a selector with an always-available **Other** text editor; open-ended questions retain the multi-line editor. Choosing an option advances, and Escape in the Other editor returns to the selector.
   - Submit confirmation shows every question and answer (including unanswered markers), rather than only a one-line confirmation prompt.
   - The UI uses Pi's active theme, `SelectList`, focus propagation, TUI-mode guards, and narrow-width handling instead of hard-coded ANSI colours and older custom UI assumptions.
+- [`extensions/btw.ts`](extensions/btw.ts) is adapted from [Armin Ronacher's `btw.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/btw.ts), licensed under [Apache-2.0](https://github.com/mitsuhiko/agent-stuff/blob/main/LICENSE). Behavioural and design deviations:
+  - Side and summary requests use Pi 1.12's low-level `Agent` and `ctx.modelRegistry.streamSimple()`, sharing the active provider and authentication runtime instead of relying on older `createAgentSession` assumptions. The side session starts with the main conversation as context, can use the read, bash, edit, and write tools, and persists completed exchanges as custom session entries.
+  - The capturing overlay occupies the right half of the screen at full height minus the footer row, rather than forming an 80% centered box, so the main chat remains visible.
+  - `/btw` reopens the existing thread without a continuation/reset prompt. Injection and reset are explicit command arguments, and closing the pane no longer opens another prompt.
+  - The complete transcript uses `ScrollView` with PageUp/PageDown and fullscreen mousewheel support instead of showing only the last six exchanges. Streaming follows the end only while the reader is there, and the typed draft survives closing and reopening the pane.
