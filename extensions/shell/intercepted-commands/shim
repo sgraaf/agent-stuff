@@ -1,0 +1,153 @@
+#!/bin/bash
+
+# Dispatch every intercepted command through this shared wrapper. The small
+# command launchers pass their basename as the first argument.
+if [ "$#" -eq 0 ]; then
+    echo "Error: The shim dispatcher requires a command name." >&2
+    exit 1
+fi
+command_name="${1##*/}"
+shift
+shim_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+
+block_pip() {
+    local command="$1"
+    cat >&2 <<EOF
+Error: $command is disabled. Use uv instead:
+
+  To install a package for a script: uv run --with PACKAGE python script.py
+  To add a dependency to the project: uv add PACKAGE
+
+EOF
+}
+
+block_poetry() {
+    cat >&2 <<'EOF'
+Error: poetry is disabled. Use uv instead:
+
+  To initialize a project: uv init
+  To add a dependency: uv add PACKAGE
+  To sync dependencies: uv sync
+  To run commands: uv run COMMAND
+
+EOF
+}
+
+block_python_module() {
+    local interpreter="$1"
+    local module="$2"
+
+    case "$module" in
+        pip)
+            cat >&2 <<EOF
+Error: '$interpreter -m pip' is disabled. Use uv instead:
+
+  To install a package for a script: uv run --with PACKAGE python script.py
+  To add a dependency to the project: uv add PACKAGE
+
+EOF
+            ;;
+        venv)
+            cat >&2 <<EOF
+Error: '$interpreter -m venv' is disabled. Use uv instead:
+
+  To create a virtual environment: uv venv
+
+EOF
+            ;;
+        py_compile)
+            cat >&2 <<EOF
+Error: '$interpreter -m py_compile' is disabled because it writes .pyc files to __pycache__.
+
+  To verify syntax without bytecode output: uv run python -m ast path/to/file.py >/dev/null
+
+EOF
+            ;;
+    esac
+    exit 1
+}
+
+resolve_uv_python() {
+    local candidate candidate_dir
+
+    # Prefer uv-managed Python to match `uv run python` defaults, while still
+    # avoiding shim recursion.
+    candidate="$(uv python find --managed-python 2>/dev/null || true)"
+    if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+        candidate_dir="$(cd "$(dirname "$candidate")" && pwd -P)"
+        if [ "$candidate_dir" != "$shim_dir" ]; then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    fi
+
+    while IFS= read -r candidate; do
+        [ -n "$candidate" ] || continue
+        candidate_dir="$(cd "$(dirname "$candidate")" && pwd -P)"
+        [ "$candidate_dir" = "$shim_dir" ] && continue
+        printf '%s\n' "$candidate"
+        return 0
+    done < <(type -aP python3 2>/dev/null)
+
+    while IFS= read -r candidate; do
+        [ -n "$candidate" ] || continue
+        candidate_dir="$(cd "$(dirname "$candidate")" && pwd -P)"
+        [ "$candidate_dir" = "$shim_dir" ] && continue
+        printf '%s\n' "$candidate"
+        return 0
+    done < <(type -aP python 2>/dev/null)
+
+    return 1
+}
+
+case "$command_name" in
+    pip | pip3)
+        block_pip "$command_name"
+        exit 1
+        ;;
+    poetry)
+        block_poetry
+        exit 1
+        ;;
+    pre-commit)
+        exec prek "$@"
+        ;;
+    python | python3)
+        # Preserve the source shims' checks for joined and separate -m forms.
+        previous=""
+        for arg in "$@"; do
+            module=""
+            case "$arg" in
+                -mpip | -m\ pip | pip) module="pip" ;;
+                -mvenv | -m\ venv | venv) module="venv" ;;
+                -mpy_compile | -m\ py_compile | py_compile) module="py_compile" ;;
+            esac
+
+            if [ "$previous" = "-m" ]; then
+                case "$arg" in
+                    pip) module="pip" ;;
+                    venv) module="venv" ;;
+                    py_compile) module="py_compile" ;;
+                esac
+            fi
+
+            if [ -n "$module" ]; then
+                block_python_module "$command_name" "$module"
+            fi
+            previous="$arg"
+        done
+
+        UV_PYTHON="$(resolve_uv_python)"
+        if [ -z "$UV_PYTHON" ]; then
+            echo "Error: Unable to locate a Python interpreter outside intercepted-commands." >&2
+            exit 1
+        fi
+
+        # Dispatch through uv with an explicit interpreter path to avoid recursion.
+        exec uv run --python "$UV_PYTHON" python "$@"
+        ;;
+    *)
+        echo "Error: Unknown intercepted command: $command_name" >&2
+        exit 1
+        ;;
+esac

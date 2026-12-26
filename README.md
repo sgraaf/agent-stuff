@@ -22,6 +22,7 @@ pi install /path/to/agent-stuff
 | `extensions/btw.ts` | `/btw` opens a scrollable right-half side chat, `/btw <question>` asks immediately, `/btw inject` folds a summary into the main chat, and `/btw reset` clears the side thread. |
 | `extensions/files.ts` | `/files` and `ctrl+shift+o` browse Git and session-referenced files with reveal, open, edit, and diff actions; `ctrl+shift+r` reveals the latest existing file reference in the file manager. |
 | `extensions/prompt-editor.ts` | `/mode`, `ctrl+shift+m`, and `ctrl+space` manage persistent model/thinking modes with editor-border labels and cross-session prompt history. |
+| `extensions/shell/index.ts` | Overrides `bash` to route Python, pip, and Poetry workflows through `uv` and delegate `pre-commit` to `prek`, using extension-local shared shims and spawn-time blocks. |
 
 ## Credits
 
@@ -43,3 +44,9 @@ pi install /path/to/agent-stuff
   - Model picking uses `ctx.scopedModels`, `ctx.modelRegistry`, and `ctx.ui.select()`. Pi 1.12's `ModelSelectorComponent` requires the private `ModelRuntime`, which is not exposed to extensions; the public picker also works in RPC mode.
   - The custom editor is installed only in TUI mode. It copies cached render lines and recomputes border colours through a provider on every render instead of monkey-patching and locking `CustomEditor.borderColor`.
   - Project modes are read only for trusted projects. Prompt history uses `ctx.sessionManager.getSessionDir()` (including custom session directories), the session parser, and both string and text-block user message content.
+- [`extensions/shell/index.ts`](extensions/shell/index.ts) and its [`intercepted-commands`](extensions/shell/intercepted-commands/) shims are adapted from [Armin Ronacher's `uv.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/uv.ts) and [shim scripts](https://github.com/mitsuhiko/agent-stuff/tree/main/intercepted-commands), licensed under [Apache-2.0](https://github.com/mitsuhiko/agent-stuff/blob/main/LICENSE). Behavioural and design deviations:
+  - The extension is renamed from `uv` to `shell`, and its shims live inside the extension directory instead of at the package root.
+  - Pi 1.12's `createBashToolDefinition()` supplies the complete tool definition accepted by `pi.registerTool()`. The spawn hook updates `env.PATH` directly instead of using `commandPrefix`, preserving the current working directory, Pi's session environment, and the built-in tool metadata and renderers.
+  - All command shims are small regular-file launchers around one shared dispatcher instead of separate copies, so npm packages retain every command. The `python3` shim uses the same corrected interpreter fallback as `python`; the source `python3` script accidentally searched for `python3` again in its final fallback.
+  - `pre-commit` now executes `prek`, passing through arguments such as `run --all-files`, rather than invoking the Python pre-commit package.
+  - PATH shims remain bypassable via explicit command paths. Spawn-time blocks cover recognized Python workflows, including explicit interpreter paths, but explicit paths to `pre-commit` are not rewritten and therefore bypass `prek`.
