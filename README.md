@@ -26,6 +26,7 @@ pi install /path/to/agent-stuff
 | `extensions/shell/index.ts` | Overrides `bash` to route Python, pip, and Poetry workflows through `uv` and delegate `pre-commit` to `prek`, using extension-local shared shims and spawn-time blocks. |
 | `extensions/subagent.ts` | Runs one delegated task at a time in an observable tmux-backed Pi child, with live pane previews, attach/capture/cleanup commands, model overrides, and preserved child sessions. |
 | `extensions/todos.ts` | `/todos` opens a searchable todo manager and the `todo` tool manages file-backed tasks with assignments, locking, and garbage collection in `<CONFIG_DIR_NAME>/todos` (`.pi/todos` by default) or `PI_TODO_PATH`. |
+| `extensions/whimsical.ts` | Replaces the default working message with a random whimsical phrase at each turn and restores the default at turn end. |
 
 ## Credits
 
@@ -64,3 +65,7 @@ pi install /path/to/agent-stuff
   - Pi 1.12's injected `KeybindingsManager`, readonly `Component` render types, and renderer-context `keyHint()` are used. Clipboard copies await the now-async `copyToClipboard()`, and locked todo mutations also share Pi's `withFileMutationQueue()` in addition to their cross-process locks.
   - The custom manager is guarded by `ctx.mode === "tui"`, not `ctx.hasUI`, because RPC has UI but no custom components. Non-TUI modes get a plain-text list.
   - Repository lint and type-check conformance apply formatting/import ordering, type aliases, module-scope regular expressions, and type narrowing, and remove an unused synchronous list helper. These are design-only changes.
+- [`extensions/whimsical.ts`](extensions/whimsical.ts) is adapted from [Armin Ronacher's `whimsical.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/whimsical.ts), licensed under [Apache-2.0](https://github.com/mitsuhiko/agent-stuff/blob/main/LICENSE). Behavioural and design deviations:
+  - No intentional behavioural deviations: a random phrase is still selected at `turn_start`, and the default working message is restored at `turn_end`.
+  - No API compatibility changes were needed; the source already uses Pi 1.12's public `ExtensionAPI`, `turn_start`/`turn_end`, and `ctx.ui.setWorkingMessage()` APIs. Pi retains its documented no-op behaviour for working-message updates outside TUI mode.
+  - Repository lint conformance applies Biome's tab indentation. The expanded credit/deviation docstring is a documentation-only change.
