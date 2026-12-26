@@ -24,6 +24,7 @@ pi install /path/to/agent-stuff
 | `extensions/prompt-editor.ts` | `/mode`, `ctrl+shift+m`, and `ctrl+space` manage persistent model/thinking modes with editor-border labels and cross-session prompt history. |
 | `extensions/shell/index.ts` | Overrides `bash` to route Python, pip, and Poetry workflows through `uv` and delegate `pre-commit` to `prek`, using extension-local shared shims and spawn-time blocks. |
 | `extensions/subagent.ts` | Runs one delegated task at a time in an observable tmux-backed Pi child, with live pane previews, attach/capture/cleanup commands, model overrides, and preserved child sessions. |
+| `extensions/todos.ts` | `/todos` opens a searchable todo manager and the `todo` tool manages file-backed tasks with assignments, locking, and garbage collection in `<CONFIG_DIR_NAME>/todos` (`.pi/todos` by default) or `PI_TODO_PATH`. |
 
 ## Credits
 
@@ -54,3 +55,8 @@ pi install /path/to/agent-stuff
 - [`extensions/subagent.ts`](extensions/subagent.ts) is adapted from [Armin Ronacher's `subagent.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/subagent.ts), licensed under [Apache-2.0](https://github.com/mitsuhiko/agent-stuff/blob/main/LICENSE). Behavioural and design deviations:
   - There are no intentional behavioural deviations.
   - Pi 1.12's declared `agent_settled` overload replaces the source's `pi.on` compatibility cast. Repository lint conformance also applies formatting/import ordering, type aliases, module-scope regular expressions, and an explicit `Stats` annotation; these are design-only changes.
+- [`extensions/todos.ts`](extensions/todos.ts) is adapted from [Armin Ronacher's `todos.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/todos.ts), licensed under [Apache-2.0](https://github.com/mitsuhiko/agent-stuff/blob/main/LICENSE). Behavioural and design deviations:
+  - The default todo directory follows Pi 1.12's `CONFIG_DIR_NAME` instead of hard-coding `.pi`; `PI_TODO_PATH` still overrides it.
+  - Pi 1.12's injected `KeybindingsManager`, readonly `Component` render types, and renderer-context `keyHint()` are used. Clipboard copies await the now-async `copyToClipboard()`, and locked todo mutations also share Pi's `withFileMutationQueue()` in addition to their cross-process locks.
+  - The custom manager is guarded by `ctx.mode === "tui"`, not `ctx.hasUI`, because RPC has UI but no custom components. Non-TUI modes get a plain-text list.
+  - Repository lint and type-check conformance apply formatting/import ordering, type aliases, module-scope regular expressions, and type narrowing, and remove an unused synchronous list helper. These are design-only changes.
