@@ -22,11 +22,13 @@ pi install /path/to/agent-stuff
 | `extensions/btw.ts` | `/btw` opens a scrollable right-half side chat, `/btw <question>` asks immediately, `/btw inject` folds a summary into the main chat, and `/btw reset` clears the side thread. |
 | `extensions/continue.ts` | `shift+alt+enter` sends a literal `continue` prompt only while the agent is fully idle; it never steers or queues a message mid-run. |
 | `extensions/files.ts` | `/files` and `ctrl+shift+o` browse Git and session-referenced files with reveal, open, edit, and diff actions; `ctrl+shift+r` reveals the latest existing file reference in the file manager. |
+| `extensions/git-sync.ts` | `/git-sync [rebase\|merge] [branch]` selects an `origin` target and integration strategy, then dispatches the `git-sync` skill; the target defaults to `pi.gitSync.target`, `origin/HEAD`, or the `main`/`master` fallback. |
 | `extensions/prompt-editor.ts` | `/mode`, `ctrl+shift+m`, and `ctrl+space` manage persistent model/thinking modes with editor-border labels and cross-session prompt history. |
 | `extensions/shell/index.ts` | Overrides `bash` to route Python, pip, and Poetry workflows through `uv` and delegate `pre-commit` to `prek`, using extension-local shared shims and spawn-time blocks. |
 | `extensions/subagent.ts` | Runs one delegated task at a time in an observable tmux-backed Pi child, with live pane previews, attach/capture/cleanup commands, model overrides, and preserved child sessions. |
 | `extensions/todos.ts` | `/todos` opens a searchable todo manager and the `todo` tool manages file-backed tasks with assignments, locking, and garbage collection in `<CONFIG_DIR_NAME>/todos` (`.pi/todos` by default) or `PI_TODO_PATH`. |
 | `extensions/whimsical.ts` | Replaces the default working message with a random whimsical phrase at each turn and restores the default at turn end. |
+| `skills/git-sync/SKILL.md` | Stashes local work, fetches and rebases or merges the current branch from an `origin` branch, restores the stash, and resolves conflicts; used by `/git-sync`. |
 
 ## Credits
 

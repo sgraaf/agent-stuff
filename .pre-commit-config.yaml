@@ -29,6 +29,8 @@ repos:
       - id: mdformat
         args:
           - --number
+        additional_dependencies:
+          - mdformat-frontmatter==2.3.0
   - repo: https://github.com/rbubley/mirrors-prettier
     rev: v3.10.3
     hooks:
