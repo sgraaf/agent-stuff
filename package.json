@@ -1,7 +1,8 @@
 {
-  "name": "sgraaf-agent-stuff",
+  "name": "agent-stuff",
   "version": "0.1.0",
-  "description": "Pi package with custom extensions, prompt templates and skills for sgraaf's work",
+  "license": "Apache-2.0",
+  "description": "Pi package with custom extensions, prompt templates and skills for my (sgraaf) work",
   "repository": {
     "type": "git",
     "url": "https://github.com/sgraaf/agent-stuff.git"

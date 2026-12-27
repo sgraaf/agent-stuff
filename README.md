@@ -1,6 +1,8 @@
-# sgraaf-agent-stuff
+# agent-stuff
 
 Pi package with custom extensions, prompt templates and skills for my (sgraaf) work.
+
+This repository is directly inspired by `https://github.com/mitsuhiko/agent-stuff` and copies/adapts some of its resources. See [Credits](#credits) for attribution and adaptation details.
 
 ## Install
 
@@ -42,6 +44,8 @@ pi install /path/to/agent-stuff
 | `skills/uv/SKILL.md` | Runs Python and manages dependencies with `uv`, using PEP 723 inline metadata, `uv_build`, and this package's blocked-command and Python 3.12 conventions. |
 
 ## Credits
+
+Adapted resources retain their original licenses. Full third-party license notices are reproduced in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 - [`skills/code-simplify-python/SKILL.md`](skills/code-simplify-python/SKILL.md), adapted from Addy Osmani's [`code-simplification/SKILL.md`](https://github.com/addyosmani/agent-skills/blob/main/skills/code-simplification/SKILL.md), licensed under [MIT](https://github.com/addyosmani/agent-skills/blob/main/LICENSE):
   - **Behavioural deviations:** the skill is restricted to Python, requires checking supported Python versions and project tool configuration, and explicitly verifies exception, iterator, resource-management, and asynchronous semantics.
