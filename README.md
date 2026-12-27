@@ -28,6 +28,8 @@ pi install /path/to/agent-stuff
 | `extensions/subagent.ts` | Runs one delegated task at a time in an observable tmux-backed Pi child, with live pane previews, attach/capture/cleanup commands, model overrides, and preserved child sessions. |
 | `extensions/todos.ts` | `/todos` opens a searchable todo manager and the `todo` tool manages file-backed tasks with assignments, locking, and garbage collection in `<CONFIG_DIR_NAME>/todos` (`.pi/todos` by default) or `PI_TODO_PATH`. |
 | `extensions/whimsical.ts` | Replaces the default working message with a random whimsical phrase at each turn and restores the default at turn end. |
+| `prompts/commit.md` | Defines `/commit [extra guidance]` to load the `commit` skill and commit staged changes plus any files named in the guidance, without pushing. |
+| `skills/commit/SKILL.md` | Creates Git commits or writes commit messages with concise, imperative subjects; supports staged-only and caller-specified-file commits, and is intended for `/commit`. |
 | `skills/git-sync/SKILL.md` | Stashes local work, fetches and rebases or merges the current branch from an `origin` branch, restores the stash, and resolves conflicts; used by `/git-sync`. |
 
 ## Credits
@@ -55,3 +57,6 @@ pi install /path/to/agent-stuff
   - [`extensions/subagent.ts`](extensions/subagent.ts), adapted from [`subagent.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/subagent.ts) without meaningful differences.
   - [`extensions/todos.ts`](extensions/todos.ts), adapted from [`todos.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/todos.ts) without meaningful differences.
   - [`extensions/whimsical.ts`](extensions/whimsical.ts), adapted from [`whimsical.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/whimsical.ts) without meaningful differences.
+  - [`skills/commit/SKILL.md`](skills/commit/SKILL.md), adapted from [`SKILL.md`](https://github.com/mitsuhiko/agent-stuff/blob/main/skills/commit/SKILL.md) with the following meaningful differences:
+    - Commit subjects are concise and imperative without Conventional Commits type or scope prefixes.
+    - The skill also writes messages without committing, supports staged-only commits, and is intended to be invoked by `/commit`.
