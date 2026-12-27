@@ -33,6 +33,8 @@ pi install /path/to/agent-stuff
 | `skills/frontend-design/SKILL.md` | Designs and reviews restrained web interfaces with motivated visual choices, grounded palettes, literal copy, and no decorative noise or generic AI styling. |
 | `skills/git-sync/SKILL.md` | Stashes local work, fetches and rebases or merges the current branch from an `origin` branch, restores the stash, and resolves conflicts; used by `/git-sync`. |
 | `skills/librarian/SKILL.md` | Caches and refreshes remote Git repositories from any host under `~/.cache/git-repos`, preserving SSH origins and reusing clean checkouts with throttled fetches and safe fast-forwards. |
+| `skills/prek/SKILL.md` | Runs, installs, updates, and debugs Git hooks with `prek`, including file-scoped runs and hook-cache inspection and cleanup; replaces `pre-commit`. |
+| `skills/uv/SKILL.md` | Runs Python and manages dependencies with `uv`, using PEP 723 inline metadata, `uv_build`, and this package's blocked-command and Python 3.12 conventions. |
 
 ## Credits
 
@@ -66,3 +68,6 @@ pi install /path/to/agent-stuff
     - The script lives under `skills/librarian/scripts/`, and the skill's commands use that location.
     - SSH and scp-like references retain their SSH `origin` instead of being rewritten to HTTPS, so GitLab, Gitea, Forgejo, and other Git hosts work. Scp-like parsing also accepts arbitrary SSH users and hosts rather than only `git@`.
     - HTTP(S) and shorthand references still use canonical HTTPS origins; `owner/repo` defaults to GitHub but can be changed with `LIBRARIAN_DEFAULT_HOST`.
+  - [`skills/uv/SKILL.md`](skills/uv/SKILL.md), [`skills/uv/references/build.md`](skills/uv/references/build.md), and [`skills/uv/references/scripts.md`](skills/uv/references/scripts.md), adapted from the original [`SKILL.md`](https://github.com/mitsuhiko/agent-stuff/blob/main/skills/uv/SKILL.md), [`build.md`](https://github.com/mitsuhiko/agent-stuff/blob/main/skills/uv/build.md), and [`scripts.md`](https://github.com/mitsuhiko/agent-stuff/blob/main/skills/uv/scripts.md) with the following meaningful differences:
+    - The reference documents live under `skills/uv/references/`, and the skill links to them there.
+    - The skill documents the local `shell` extension's blocked commands and `uv`/`prek` routing, the executable PEP 723 plus `uv` shebang convention for Python skill CLIs, and the Python 3.12 (`py312`) target.
