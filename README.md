@@ -27,6 +27,7 @@ pi install /path/to/agent-stuff
 | `extensions/shell/index.ts` | Overrides `bash` to route Python, pip, and Poetry workflows through `uv` and delegate `pre-commit` to `prek`, using extension-local shared shims and spawn-time blocks. |
 | `extensions/subagent.ts` | Runs one delegated task at a time in an observable tmux-backed Pi child, with live pane previews, attach/capture/cleanup commands, model overrides, and preserved child sessions. |
 | `extensions/todos.ts` | `/todos` opens a searchable todo manager and the `todo` tool manages file-backed tasks with assignments, locking, and garbage collection in `<CONFIG_DIR_NAME>/todos` (`.pi/todos` by default) or `PI_TODO_PATH`. |
+| `extensions/trust-github-repos.ts` | Automatically trusts and remembers GitHub checkouts owned by `sgraaf` when every `origin` URL matches, before project-local resources load. |
 | `extensions/whimsical.ts` | Replaces the default working message with a random whimsical phrase at each turn and restores the default at turn end. |
 | `prompts/code-simplify-python.md` | Defines `/code-simplify-python [scope]` to load the `code-simplify-python` skill and simplify the specified Python code, defaulting to recently changed code, without changing behaviour. |
 | `prompts/commit.md` | Defines `/commit [extra guidance]` to load the `commit` skill and commit staged changes plus any files named in the guidance, without pushing. |
@@ -66,6 +67,9 @@ pi install /path/to/agent-stuff
     - `pre-commit` now executes `prek`, passing through arguments such as `run --all-files`, rather than invoking the Python pre-commit package. Explicit paths to `pre-commit` are not rewritten and therefore bypass `prek`.
   - [`extensions/subagent.ts`](extensions/subagent.ts), adapted from [`subagent.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/subagent.ts) without meaningful differences.
   - [`extensions/todos.ts`](extensions/todos.ts), adapted from [`todos.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/todos.ts) without meaningful differences.
+  - [`extensions/trust-github-repos.ts`](extensions/trust-github-repos.ts), adapted from [`trust-github-repos.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/trust-github-repos.ts) with the following meaningful differences:
+    - **Behavioural deviations:** only GitHub owner `sgraaf` is trusted instead of `earendil-works` and `mitsuhiko`.
+    - **Design deviations:** regular expressions are module-level constants to satisfy Biome's `useTopLevelRegex` rule; remote parsing and matching behavior are unchanged.
   - [`extensions/whimsical.ts`](extensions/whimsical.ts), adapted from [`whimsical.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/whimsical.ts) without meaningful differences.
   - [`skills/commit/SKILL.md`](skills/commit/SKILL.md), adapted from [`SKILL.md`](https://github.com/mitsuhiko/agent-stuff/blob/main/skills/commit/SKILL.md) with the following meaningful differences:
     - Commit subjects are concise and imperative without Conventional Commits type or scope prefixes.
