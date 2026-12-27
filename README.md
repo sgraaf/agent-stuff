@@ -28,6 +28,7 @@ pi install /path/to/agent-stuff
 | `extensions/subagent.ts` | Runs one delegated task at a time in an observable tmux-backed Pi child, with live pane previews, attach/capture/cleanup commands, model overrides, and preserved child sessions. |
 | `extensions/todos.ts` | `/todos` opens a searchable todo manager and the `todo` tool manages file-backed tasks with assignments, locking, and garbage collection in `<CONFIG_DIR_NAME>/todos` (`.pi/todos` by default) or `PI_TODO_PATH`. |
 | `extensions/trust-github-repos.ts` | Automatically trusts and remembers GitHub checkouts owned by `sgraaf` when every `origin` URL matches, before project-local resources load. |
+| `extensions/unified-edit.ts` | Replaces `edit` with one text payload for multi-file marked row scripts or Codex/apply_patch-style patches, with preflight validation, diff previews, and per-file mutation queues. |
 | `extensions/whimsical.ts` | Replaces the default working message with a random whimsical phrase at each turn and restores the default at turn end. |
 | `prompts/code-simplify-python.md` | Defines `/code-simplify-python [scope]` to load the `code-simplify-python` skill and simplify the specified Python code, defaulting to recently changed code, without changing behaviour. |
 | `prompts/commit.md` | Defines `/commit [extra guidance]` to load the `commit` skill and commit staged changes plus any files named in the guidance, without pushing. |
@@ -70,6 +71,9 @@ pi install /path/to/agent-stuff
   - [`extensions/trust-github-repos.ts`](extensions/trust-github-repos.ts), adapted from [`trust-github-repos.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/trust-github-repos.ts) with the following meaningful differences:
     - **Behavioural deviations:** only GitHub owner `sgraaf` is trusted instead of `earendil-works` and `mitsuhiko`.
     - **Design deviations:** regular expressions are module-level constants to satisfy Biome's `useTopLevelRegex` rule; remote parsing and matching behavior are unchanged.
+  - [`extensions/unified-edit.ts`](extensions/unified-edit.ts), adapted from [`unified-edit.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/unified-edit.ts) with the following meaningful differences:
+    - **Behavioural deviations:** unlike Pi's built-in `edit`, it accepts multi-file row scripts and Codex-style patches, including file additions and deletions. It preflights the complete plan, then commits changes file-by-file rather than atomically. Unlike the upstream extension, self-rendering honors Pi 1.12.0's configurable `outputPad` instead of using fixed one-column padding.
+    - **Design deviations:** unlike Pi's built-in `edit`, it uses one text payload and an inlined fuzzy matcher extended with whole-line matching. The adaptation uses TypeBox, Pi 1.12.0 public tool/theme types with a derived render context, unknown error narrowing, and module-level regular expressions; upstream parsing and matching behavior is otherwise unchanged.
   - [`extensions/whimsical.ts`](extensions/whimsical.ts), adapted from [`whimsical.ts`](https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/whimsical.ts) without meaningful differences.
   - [`skills/commit/SKILL.md`](skills/commit/SKILL.md), adapted from [`SKILL.md`](https://github.com/mitsuhiko/agent-stuff/blob/main/skills/commit/SKILL.md) with the following meaningful differences:
     - Commit subjects are concise and imperative without Conventional Commits type or scope prefixes.
