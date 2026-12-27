@@ -29,6 +29,7 @@ pi install /path/to/agent-stuff
 | `extensions/todos.ts` | `/todos` opens a searchable todo manager and the `todo` tool manages file-backed tasks with assignments, locking, and garbage collection in `<CONFIG_DIR_NAME>/todos` (`.pi/todos` by default) or `PI_TODO_PATH`. |
 | `extensions/whimsical.ts` | Replaces the default working message with a random whimsical phrase at each turn and restores the default at turn end. |
 | `prompts/commit.md` | Defines `/commit [extra guidance]` to load the `commit` skill and commit staged changes plus any files named in the guidance, without pushing. |
+| `prompts/init.md` | Defines `/init` to analyze the codebase and create or update `AGENTS.md` with commonly used commands and high-level architecture guidance. |
 | `skills/commit/SKILL.md` | Creates Git commits or writes commit messages with concise, imperative subjects; supports staged-only and caller-specified-file commits, and is intended for `/commit`. |
 | `skills/frontend-design/SKILL.md` | Designs and reviews restrained web interfaces with motivated visual choices, grounded palettes, literal copy, and no decorative noise or generic AI styling. |
 | `skills/git-sync/SKILL.md` | Stashes local work, fetches and rebases or merges the current branch from an `origin` branch, restores the stash, and resolves conflicts; used by `/git-sync`. |
