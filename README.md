@@ -8,7 +8,7 @@ Pi package with custom extensions, prompt templates and skills for my (sgraaf) w
 pi install https://github.com/sgraaf/agent-stuff
 ```
 
-While developing, install the checkout directly so edits are live and no git source is reset underneatch you:
+While developing, install the repository directly so edits are live and no git source is reset underneatch you:
 
 ```sh
 pi install /path/to/agent-stuff
@@ -32,6 +32,7 @@ pi install /path/to/agent-stuff
 | `skills/commit/SKILL.md` | Creates Git commits or writes commit messages with concise, imperative subjects; supports staged-only and caller-specified-file commits, and is intended for `/commit`. |
 | `skills/frontend-design/SKILL.md` | Designs and reviews restrained web interfaces with motivated visual choices, grounded palettes, literal copy, and no decorative noise or generic AI styling. |
 | `skills/git-sync/SKILL.md` | Stashes local work, fetches and rebases or merges the current branch from an `origin` branch, restores the stash, and resolves conflicts; used by `/git-sync`. |
+| `skills/librarian/SKILL.md` | Caches and refreshes remote Git repositories from any host under `~/.cache/git-repos`, preserving SSH origins and reusing clean checkouts with throttled fetches and safe fast-forwards. |
 
 ## Credits
 
@@ -61,3 +62,7 @@ pi install /path/to/agent-stuff
   - [`skills/commit/SKILL.md`](skills/commit/SKILL.md), adapted from [`SKILL.md`](https://github.com/mitsuhiko/agent-stuff/blob/main/skills/commit/SKILL.md) with the following meaningful differences:
     - Commit subjects are concise and imperative without Conventional Commits type or scope prefixes.
     - The skill also writes messages without committing, supports staged-only commits, and is intended to be invoked by `/commit`.
+  - [`skills/librarian/SKILL.md`](skills/librarian/SKILL.md) and [`skills/librarian/scripts/checkout.sh`](skills/librarian/scripts/checkout.sh), adapted from the original [`SKILL.md`](https://github.com/mitsuhiko/agent-stuff/blob/main/skills/librarian/SKILL.md) and [`checkout.sh`](https://github.com/mitsuhiko/agent-stuff/blob/main/skills/librarian/checkout.sh) with the following meaningful differences:
+    - The script lives under `skills/librarian/scripts/`, and the skill's commands use that location.
+    - SSH and scp-like references retain their SSH `origin` instead of being rewritten to HTTPS, so GitLab, Gitea, Forgejo, and other Git hosts work. Scp-like parsing also accepts arbitrary SSH users and hosts rather than only `git@`.
+    - HTTP(S) and shorthand references still use canonical HTTPS origins; `owner/repo` defaults to GitHub but can be changed with `LIBRARIAN_DEFAULT_HOST`.
