@@ -159,15 +159,11 @@ function getLastAssistantMessage(session: Agent): AssistantMessage | null {
 function buildSeedMessages(ctx: ExtensionContext, thread: BtwDetails[]): AgentMessage[] {
 	const seed: AgentMessage[] = [];
 
-	try {
-		const contextMessages = buildSessionContext(
-			ctx.sessionManager.getEntries(),
-			ctx.sessionManager.getLeafId(),
-		).messages;
-		seed.push(...contextMessages);
-	} catch {
-		// Ignore context seed failures and continue with an empty side thread.
-	}
+	const contextMessages = buildSessionContext(
+		ctx.sessionManager.getEntries(),
+		ctx.sessionManager.getLeafId(),
+	).messages;
+	seed.push(...contextMessages);
 
 	for (const item of thread) {
 		seed.push(
@@ -911,7 +907,17 @@ export default function (pi: ExtensionAPI) {
 			return;
 		}
 
-		const side = await ensureSideSession(ctx);
+		let side: SideSessionRuntime | null;
+		try {
+			side = await ensureSideSession(ctx);
+		} catch (error) {
+			// Session construction is a UI boundary: report seed/context failures
+			// instead of starting a side chat with silently incomplete context.
+			const message = error instanceof Error ? error.message : String(error);
+			setOverlayStatus("BTW side session failed.");
+			notify(ctx, message, "error");
+			return;
+		}
 		if (!side) {
 			notify(ctx, "Unable to create BTW side session.", "error");
 			return;

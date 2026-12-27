@@ -113,14 +113,14 @@ case "$command_name" in
         exec prek "$@"
         ;;
     python | python3)
-        # Preserve the source shims' checks for joined and separate -m forms.
+        # Check joined -m forms here and separate -m forms via previous below.
         previous=""
         for arg in "$@"; do
             module=""
             case "$arg" in
-                -mpip | -m\ pip | pip) module="pip" ;;
-                -mvenv | -m\ venv | venv) module="venv" ;;
-                -mpy_compile | -m\ py_compile | py_compile) module="py_compile" ;;
+                -mpip) module="pip" ;;
+                -mvenv) module="venv" ;;
+                -mpy_compile) module="py_compile" ;;
             esac
 
             if [ "$previous" = "-m" ]; then

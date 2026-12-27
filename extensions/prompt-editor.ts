@@ -27,7 +27,6 @@ import {
 	type ExtensionContext,
 	type FileEntry,
 	getAgentDir,
-	parseSessionEntries,
 	type Theme,
 	type ThemeColor,
 } from "@earendil-works/pi-coding-agent";
@@ -340,28 +339,33 @@ async function loadModesFile(
 	ctx: ExtensionContext,
 	pi: ExtensionAPI,
 ): Promise<ModesFile> {
+	let raw: string;
 	try {
-		const raw = await fs.readFile(filePath, "utf8");
-		const parsed = JSON.parse(raw) as Record<string, unknown>;
-		const currentMode = typeof parsed.currentMode === "string" ? parsed.currentMode : "default";
-		const modesRaw =
-			parsed.modes && typeof parsed.modes === "object"
-				? (parsed.modes as Record<string, unknown>)
-				: {};
-		const modes: Record<string, ModeSpec> = {};
-		for (const [k, v] of Object.entries(modesRaw)) {
-			modes[k] = sanitizeModeSpec(v);
-		}
-		const file: ModesFile = {
-			version: 1,
-			currentMode,
-			modes,
-		};
-		ensureDefaultModeEntries(file, ctx, pi);
-		return file;
-	} catch {
-		return createDefaultModes(ctx, pi);
+		raw = await fs.readFile(filePath, "utf8");
+	} catch (error: unknown) {
+		// Only a missing modes file should initialize defaults; corruption and I/O errors
+		// must not silently replace the user's configuration.
+		if (hasErrorCode(error, "ENOENT")) return createDefaultModes(ctx, pi);
+		throw error;
 	}
+
+	const parsed = JSON.parse(raw) as Record<string, unknown>;
+	const currentMode = typeof parsed.currentMode === "string" ? parsed.currentMode : "default";
+	const modesRaw =
+		parsed.modes && typeof parsed.modes === "object"
+			? (parsed.modes as Record<string, unknown>)
+			: {};
+	const modes: Record<string, ModeSpec> = {};
+	for (const [k, v] of Object.entries(modesRaw)) {
+		modes[k] = sanitizeModeSpec(v);
+	}
+	const file: ModesFile = {
+		version: 1,
+		currentMode,
+		modes,
+	};
+	ensureDefaultModeEntries(file, ctx, pi);
+	return file;
 }
 
 async function saveModesFile(filePath: string, data: ModesFile): Promise<void> {
@@ -1165,8 +1169,10 @@ async function readTail(filePath: string, maxBytes = 256 * 1024): Promise<string
 			}
 		}
 		return chunk;
-	} catch {
-		return "";
+	} catch (error: unknown) {
+		// A session file may disappear between directory enumeration and reading.
+		if (hasErrorCode(error, "ENOENT")) return "";
+		throw error;
 	} finally {
 		await fileHandle?.close();
 	}
@@ -1183,8 +1189,10 @@ async function loadPromptHistory(
 	let entries: Dirent[] = [];
 	try {
 		entries = await fs.readdir(sessionDir, { withFileTypes: true });
-	} catch {
-		return prompts;
+	} catch (error: unknown) {
+		// A session directory may not have been created yet.
+		if (hasErrorCode(error, "ENOENT")) return prompts;
+		throw error;
 	}
 
 	const files = await Promise.all(
@@ -1195,8 +1203,10 @@ async function loadPromptHistory(
 				try {
 					const stats = await fs.stat(filePath);
 					return { filePath, mtimeMs: stats.mtimeMs };
-				} catch {
-					return undefined;
+				} catch (error: unknown) {
+					// Session rotation can remove a file after it was enumerated.
+					if (hasErrorCode(error, "ENOENT")) return undefined;
+					throw error;
 				}
 			}),
 	);
@@ -1210,7 +1220,11 @@ async function loadPromptHistory(
 
 		const tail = await readTail(file.filePath);
 		if (!tail) continue;
-		const filePrompts = collectUserPromptsFromEntries(parseSessionEntries(tail));
+		const entries = tail
+			.split("\n")
+			.filter((line) => line.trim())
+			.map((line) => JSON.parse(line) as FileEntry);
+		const filePrompts = collectUserPromptsFromEntries(entries);
 		const remaining = MAX_RECENT_PROMPTS - prompts.length;
 		prompts.push(...filePrompts.slice(-remaining));
 		if (prompts.length >= MAX_RECENT_PROMPTS) break;
@@ -1292,7 +1306,12 @@ function applyEditor(pi: ExtensionAPI, ctx: ExtensionContext): void {
 		const history = buildHistoryList(currentPrompts, previousPrompts);
 		if (historiesMatch(history, immediateHistory)) return;
 		setEditor(pi, ctx, history);
-	})();
+	})().catch((error: unknown) => {
+		// This asynchronous UI boundary must report history failures rather than
+		// leaving an unhandled rejection or silently showing incomplete history.
+		const message = error instanceof Error ? error.message : String(error);
+		ctx.ui.notify(`Failed to load prompt history: ${message}`, "error");
+	});
 }
 
 // =============================================================================

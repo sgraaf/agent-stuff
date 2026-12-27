@@ -85,6 +85,12 @@ const DEFAULT_TODO_SETTINGS = {
 };
 const LOCK_TTL_MS = 30 * 60 * 1000;
 
+function hasErrorCode(error: unknown, code: string): boolean {
+	return (
+		typeof error === "object" && error !== null && "code" in error && String(error.code) === code
+	);
+}
+
 type TodoFrontMatter = {
 	id: string;
 	title: string;
@@ -761,26 +767,33 @@ function normalizeTodoSettings(raw: Partial<TodoSettings>): TodoSettings {
 
 async function readTodoSettings(todosDir: string): Promise<TodoSettings> {
 	const settingsPath = getTodoSettingsPath(todosDir);
-	let data: Partial<TodoSettings> = {};
-
+	let raw: string;
 	try {
-		const raw = await fs.readFile(settingsPath, "utf8");
-		data = JSON.parse(raw) as Partial<TodoSettings>;
-	} catch {
-		data = {};
+		raw = await fs.readFile(settingsPath, "utf8");
+	} catch (error: unknown) {
+		// Missing settings use defaults; malformed JSON and other read failures must
+		// stop startup rather than silently changing garbage-collection behavior.
+		if (hasErrorCode(error, "ENOENT")) return normalizeTodoSettings({});
+		throw error;
 	}
 
+	const data = JSON.parse(raw) as Partial<TodoSettings> | null;
+	if (!data || typeof data !== "object" || Array.isArray(data)) {
+		throw new Error(`Invalid todo settings in ${settingsPath}: expected a JSON object.`);
+	}
 	return normalizeTodoSettings(data);
 }
 
 async function garbageCollectTodos(todosDir: string, settings: TodoSettings): Promise<void> {
 	if (!settings.gc) return;
 
-	let entries: string[] = [];
+	let entries: string[];
 	try {
 		entries = await fs.readdir(todosDir);
-	} catch {
-		return;
+	} catch (error: unknown) {
+		// The todo directory may not exist yet; other directory errors are fatal.
+		if (hasErrorCode(error, "ENOENT")) return;
+		throw error;
 	}
 
 	const cutoff = Date.now() - settings.gcDays * 24 * 60 * 60 * 1000;
@@ -790,18 +803,14 @@ async function garbageCollectTodos(todosDir: string, settings: TodoSettings): Pr
 			.map(async (entry) => {
 				const id = entry.slice(0, -3);
 				const filePath = path.join(todosDir, entry);
-				try {
-					const content = await fs.readFile(filePath, "utf8");
-					const { frontMatter } = splitFrontMatter(content);
-					const parsed = parseFrontMatter(frontMatter, id);
-					if (!isTodoClosed(parsed.status)) return;
-					const createdAt = Date.parse(parsed.created_at);
-					if (!Number.isFinite(createdAt)) return;
-					if (createdAt < cutoff) {
-						await fs.unlink(filePath);
-					}
-				} catch {
-					// ignore unreadable todo
+				const content = await fs.readFile(filePath, "utf8");
+				const { frontMatter } = splitFrontMatter(content);
+				const parsed = parseFrontMatter(frontMatter, id);
+				if (!isTodoClosed(parsed.status)) return;
+				const createdAt = Date.parse(parsed.created_at);
+				if (!Number.isFinite(createdAt)) return;
+				if (createdAt < cutoff) {
+					await fs.unlink(filePath);
 				}
 			}),
 	);
@@ -828,21 +837,19 @@ function parseFrontMatter(text: string, idFallback: string): TodoFrontMatter {
 	const trimmed = text.trim();
 	if (!trimmed) return data;
 
-	try {
-		const parsed = JSON.parse(trimmed) as Partial<TodoFrontMatter> | null;
-		if (!parsed || typeof parsed !== "object") return data;
-		if (typeof parsed.id === "string" && parsed.id) data.id = parsed.id;
-		if (typeof parsed.title === "string") data.title = parsed.title;
-		if (typeof parsed.status === "string" && parsed.status) data.status = parsed.status;
-		if (typeof parsed.created_at === "string") data.created_at = parsed.created_at;
-		if (typeof parsed.assigned_to_session === "string" && parsed.assigned_to_session.trim()) {
-			data.assigned_to_session = parsed.assigned_to_session;
-		}
-		if (Array.isArray(parsed.tags)) {
-			data.tags = parsed.tags.filter((tag): tag is string => typeof tag === "string");
-		}
-	} catch {
-		return data;
+	const parsed = JSON.parse(trimmed) as Partial<TodoFrontMatter> | null;
+	if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+		throw new Error(`Invalid todo front matter for ${idFallback}: expected a JSON object.`);
+	}
+	if (typeof parsed.id === "string" && parsed.id) data.id = parsed.id;
+	if (typeof parsed.title === "string") data.title = parsed.title;
+	if (typeof parsed.status === "string" && parsed.status) data.status = parsed.status;
+	if (typeof parsed.created_at === "string") data.created_at = parsed.created_at;
+	if (typeof parsed.assigned_to_session === "string" && parsed.assigned_to_session.trim()) {
+		data.assigned_to_session = parsed.assigned_to_session;
+	}
+	if (Array.isArray(parsed.tags)) {
+		data.tags = parsed.tags.filter((tag): tag is string => typeof tag === "string");
 	}
 
 	return data;
@@ -897,7 +904,7 @@ function splitFrontMatter(content: string): { frontMatter: string; body: string 
 
 	const endIndex = findJsonObjectEnd(content);
 	if (endIndex === -1) {
-		return { frontMatter: "", body: content };
+		throw new Error("Invalid todo front matter: unterminated JSON object.");
 	}
 
 	const frontMatter = content.slice(0, endIndex + 1);
@@ -1048,11 +1055,13 @@ async function withTodoLock<T>(
 }
 
 async function listTodos(todosDir: string): Promise<TodoFrontMatter[]> {
-	let entries: string[] = [];
+	let entries: string[];
 	try {
 		entries = await fs.readdir(todosDir);
-	} catch {
-		return [];
+	} catch (error: unknown) {
+		// Listing a not-yet-created todo directory is an empty result.
+		if (hasErrorCode(error, "ENOENT")) return [];
+		throw error;
 	}
 
 	const todos: TodoFrontMatter[] = [];
@@ -1060,21 +1069,17 @@ async function listTodos(todosDir: string): Promise<TodoFrontMatter[]> {
 		if (!entry.endsWith(".md")) continue;
 		const id = entry.slice(0, -3);
 		const filePath = path.join(todosDir, entry);
-		try {
-			const content = await fs.readFile(filePath, "utf8");
-			const { frontMatter } = splitFrontMatter(content);
-			const parsed = parseFrontMatter(frontMatter, id);
-			todos.push({
-				id,
-				title: parsed.title,
-				tags: parsed.tags ?? [],
-				status: parsed.status,
-				created_at: parsed.created_at,
-				assigned_to_session: parsed.assigned_to_session,
-			});
-		} catch {
-			// ignore unreadable todo
-		}
+		const content = await fs.readFile(filePath, "utf8");
+		const { frontMatter } = splitFrontMatter(content);
+		const parsed = parseFrontMatter(frontMatter, id);
+		todos.push({
+			id,
+			title: parsed.title,
+			tags: parsed.tags ?? [],
+			status: parsed.status,
+			created_at: parsed.created_at,
+			assigned_to_session: parsed.assigned_to_session,
+		});
 	}
 
 	return sortTodos(todos);

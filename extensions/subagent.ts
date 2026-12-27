@@ -37,6 +37,12 @@ const SESSION_ID_PATTERN =
 	/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const GENERIC_RUNTIME_PATTERN = /^(node|bun)(\.exe)?$/;
 
+function hasErrorCode(error: unknown, code: string): boolean {
+	return (
+		typeof error === "object" && error !== null && "code" in error && String(error.code) === code
+	);
+}
+
 type RunStatus = "queued" | "running" | "completed" | "failed";
 
 type ChildResult = {
@@ -614,8 +620,10 @@ export default function subagentExtension(pi: ExtensionAPI): void {
 							try {
 								childResult = JSON.parse(await readFile(resultPath, "utf8")) as ChildResult;
 								break;
-							} catch {
-								// The result file is created atomically when the child settles.
+							} catch (error: unknown) {
+								// Only a missing result is expected while the child is running;
+								// permission, I/O, and JSON failures must stop the polling loop.
+								if (!hasErrorCode(error, "ENOENT")) throw error;
 							}
 
 							const paneResult = await pi.exec(
@@ -643,7 +651,10 @@ export default function subagentExtension(pi: ExtensionAPI): void {
 								try {
 									childResult = JSON.parse(await readFile(resultPath, "utf8")) as ChildResult;
 									break;
-								} catch {
+								} catch (error: unknown) {
+									// ENOENT is the expected child-exited-without-result case;
+									// preserve all other read and decoding failures.
+									if (!hasErrorCode(error, "ENOENT")) throw error;
 									throw new Error(
 										`Child Pi exited before reporting a result.\n\n${lastPane || "No pane output."}\n\nInspect: ${spec.captureCommand}`,
 									);

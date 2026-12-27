@@ -78,23 +78,27 @@ function isTrustedGitHubRemote(remoteUrl: string): boolean {
 }
 
 async function getOriginRemoteUrls(pi: ExtensionAPI, cwd: string): Promise<string[]> {
-	try {
-		const result = await pi.exec("git", ["remote", "get-url", "--all", "origin"], {
-			cwd,
-			timeout: GIT_TIMEOUT_MS,
-		});
+	const result = await pi.exec("git", ["remote", "get-url", "--all", "origin"], {
+		cwd,
+		timeout: GIT_TIMEOUT_MS,
+	});
 
-		if (result.code !== 0) {
+	if (result.code !== 0) {
+		const errorOutput = `${result.stderr}\n${result.stdout}`.toLowerCase();
+		// This hook also runs outside Git checkouts. Only those expected absence
+		// cases are undecided; other failures are reported by Pi's trust runner.
+		if (errorOutput.includes("no such remote") || errorOutput.includes("not a git repository")) {
 			return [];
 		}
-
-		return result.stdout
-			.split(LINE_BREAK_PATTERN)
-			.map((line) => line.trim())
-			.filter(Boolean);
-	} catch {
-		return [];
+		const detail =
+			result.stderr.trim() || result.stdout.trim() || `git exited with code ${result.code}`;
+		throw new Error(`Failed to read origin remote URLs in ${cwd}: ${detail}`);
 	}
+
+	return result.stdout
+		.split(LINE_BREAK_PATTERN)
+		.map((line) => line.trim())
+		.filter(Boolean);
 }
 
 export default function trustGitHubReposExtension(pi: ExtensionAPI): void {
