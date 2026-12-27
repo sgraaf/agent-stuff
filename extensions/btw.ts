@@ -9,20 +9,16 @@
  * reload; resetting the thread persists a reset marker.
  *
  * Credits: adapted from https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/btw.ts
- * (Apache-2.0). Behavioural and design deviations from that version:
- * - Side and summary requests use Pi 1.12's low-level Agent and
- *   ctx.modelRegistry.streamSimple(), sharing the active provider and auth
- *   runtime instead of relying on older createAgentSession assumptions.
+ * (Apache-2.0) with the following meaningful differences:
  * - The capturing overlay occupies the right half of the screen at full height
  *   minus the footer row, rather than forming an 80% centered box, so the main
  *   chat remains visible.
  * - /btw reopens the existing thread without a continuation/reset prompt.
  *   Injection and reset are explicit command arguments, and closing the pane
  *   no longer opens another prompt.
- * - The complete transcript uses ScrollView with PageUp/PageDown and
- *   fullscreen mousewheel support instead of showing only the last six
- *   exchanges. Streaming follows the end only while the reader is there, and
- *   the typed draft survives closing and reopening the pane.
+ * - The complete transcript is scrollable with PageUp/PageDown and mousewheel
+ *   support instead of showing only the last six exchanges. Streaming follows
+ *   the end only while the reader is there.
  */
 
 import {

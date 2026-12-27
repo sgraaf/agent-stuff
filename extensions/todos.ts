@@ -31,18 +31,7 @@
  * naturally.
  *
  * Credits: adapted from https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/todos.ts
- * (Apache-2.0). Behavioural and design deviations from that version:
- * - The default todo directory follows Pi 1.12's CONFIG_DIR_NAME instead of
- *   hard-coding .pi; PI_TODO_PATH still overrides it.
- * - Pi 1.12's injected KeybindingsManager, readonly Component render types, and
- *   renderer-context keyHint() are used. Clipboard copies await the now-async
- *   copyToClipboard(), and locked todo mutations also share Pi's
- *   withFileMutationQueue() in addition to their cross-process locks.
- * - The custom manager is guarded by ctx.mode === "tui", not ctx.hasUI, because
- *   RPC has UI but no custom components. Non-TUI modes get a plain-text list.
- * - Repository lint and type-check conformance apply formatting/import ordering,
- *   type aliases, module-scope regular expressions, and type narrowing, and remove
- *   an unused synchronous list helper. These are design-only changes.
+ * (Apache-2.0) without meaningful differences.
  */
 
 import crypto from "node:crypto";

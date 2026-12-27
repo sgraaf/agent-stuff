@@ -3,13 +3,7 @@
  * observable Pi child process and returns its final response.
  *
  * Credits: adapted from https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/subagent.ts
- * (Apache-2.0). Behavioural and design deviations from that version:
- * - No intentional behavioural deviations.
- * - Pi 1.12's declared `agent_settled` overload is used directly instead of a
- *   compatibility cast around `pi.on`.
- * - Repository lint conformance applies formatting/import ordering, type
- *   aliases, top-level regular expressions, and an explicit `Stats` type;
- *   these are design-only changes.
+ * (Apache-2.0) without meaningful differences.
  */
 
 import { spawnSync } from "node:child_process";

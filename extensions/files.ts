@@ -7,14 +7,10 @@
  * ctrl+shift+r reveals the latest existing file reference in the file manager.
  *
  * Credits: adapted from https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/files.ts
- * (Apache-2.0). Behavioural and design deviations from that version:
+ * (Apache-2.0) with the following meaningful differences:
  * - The macOS-only Quick Look action is removed. ctrl+shift+r now reveals the
  *   latest existing file reference in the platform's file manager instead of
  *   opening Quick Look, and the reveal action uses a platform-neutral label.
- * - Custom pickers require Pi 1.12's TUI mode rather than every UI-capable mode
- *   (RPC has UI but no ctx.ui.custom()). They also propagate focus to the search
- *   input, capture list viewport input, and report blocked/question status using
- *   Pi 1.12's custom-component APIs.
  */
 
 import { spawnSync } from "node:child_process";

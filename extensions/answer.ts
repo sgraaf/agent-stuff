@@ -9,20 +9,18 @@
  * /answer [provider/]model argument (in increasing order of precedence).
  *
  * Credits: adapted from https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/answer.ts
- * (Apache-2.0). Behavioural and design deviations from that version:
+ * (Apache-2.0) with the following meaningful differences:
  * - Extraction defaults to Radius's mistral-5-nano and is configurable as above;
  *   an unavailable model is an error instead of falling back through Codex, Haiku,
- *   or the active model. Extraction uses Pi 1.12's ctx.modelRegistry.complete()
- *   and does not require an active model.
+ *   or the active model, and extraction does not require an active model.
  * - The extraction prompt and schema also collect finite answer options. Questions
  *   with options use a selector with an always-available "Other" text
  *   editor; open-ended questions retain the multi-line editor. Choosing an option
  *   advances, and Escape in the Other editor returns to the selector.
  * - Submit confirmation shows every question and answer (including unanswered
  *   markers), rather than only a one-line confirmation prompt.
- * - The UI uses Pi's active theme, SelectList, focus propagation, TUI-mode guards,
- *   and narrow-width handling instead of hard-coded ANSI colours and older custom
- *   UI assumptions.
+ * - The UI uses Pi's active theme and handles narrow widths instead of relying on
+ *   hard-coded ANSI colours.
  */
 
 import { type Api, type Model, parseJsonWithRepair, type UserMessage } from "@earendil-works/pi-ai";

@@ -2,15 +2,7 @@
  * Replace Pi's default working message with a random whimsical phrase each turn.
  *
  * Credits: adapted from https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/whimsical.ts
- * (Apache-2.0). Behavioural and design deviations from that version:
- * - No intentional behavioural deviations: a random phrase is still selected at
- *   turn_start, and the default working message is restored at turn_end.
- * - No API compatibility changes were needed: the source already uses Pi 1.12's
- *   public ExtensionAPI, turn_start/turn_end, and ctx.ui.setWorkingMessage()
- *   APIs. Pi retains its documented no-op behaviour for working-message updates
- *   outside TUI mode.
- * - Repository lint conformance applies Biome's tab indentation. The expanded
- *   credit/deviation docstring is a documentation-only change.
+ * (Apache-2.0) without meaningful differences.
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";

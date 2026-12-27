@@ -8,20 +8,10 @@
  * from the current session directory.
  *
  * Credits: adapted from https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/prompt-editor.ts
- * (Apache-2.0). Behavioural and design deviations from that version:
- * - Pi 1.12 public APIs replace hard-coded paths and older internal assumptions:
- *   getAgentDir(), CONFIG_DIR_NAME, typed session entries, the complete ThinkingLevel
- *   union (including "max"), and thinking_level_select are used. Manual thinking
- *   changes now enter the non-persisted "custom" overlay like manual model changes.
- * - Model picking uses ctx.scopedModels, ctx.modelRegistry, and ctx.ui.select().
- *   Pi 1.12's ModelSelectorComponent requires the private ModelRuntime, which is not
- *   exposed to extensions; the public picker also works in RPC mode.
- * - The custom editor is installed only in TUI mode. It copies cached render lines
- *   and recomputes border colours through a provider on every render instead of
- *   monkey-patching and locking CustomEditor.borderColor.
- * - Project modes are read only for trusted projects. Prompt history uses
- *   ctx.sessionManager.getSessionDir() (including custom session directories), the
- *   session parser, and both string and text-block user message content.
+ * (Apache-2.0) with the following meaningful differences:
+ * - Manual thinking changes enter the non-persisted "custom" overlay, matching
+ *   manual model changes.
+ * - Project modes are read only for trusted projects.
  */
 
 import type { Dirent } from "node:fs";

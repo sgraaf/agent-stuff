@@ -15,20 +15,15 @@
  * in the intercepted-commands directory, so npm packages retain every command.
  *
  * Credits: adapted from https://github.com/mitsuhiko/agent-stuff/blob/main/extensions/uv.ts
- * and its intercepted-commands scripts (Apache-2.0). Behavioural and design
- * deviations from that version:
+ * and its intercepted-commands scripts (Apache-2.0) with the following
+ * meaningful differences:
  * - The extension is renamed from uv to shell, and its shims live inside the
  *   extension directory instead of at the package root.
- * - Pi 1.12's createBashToolDefinition() supplies the complete tool definition
- *   accepted by pi.registerTool(). The spawn hook updates env.PATH directly
- *   instead of using commandPrefix, preserving the current working directory,
- *   Pi's session environment, and the built-in tool metadata and renderers.
  * - All command shims use small launchers around one dispatcher instead of
- *   maintaining separate copies. The python3 shim uses the same corrected
- *   interpreter fallback as python; the source python3 script accidentally
- *   searched for python3 again in its final fallback.
+ *   maintaining separate copies, so npm packages retain every command.
  * - pre-commit now executes prek, passing through arguments such as
  *   `run --all-files`, rather than invoking the Python pre-commit package.
+ *   Explicit paths to pre-commit are not rewritten and therefore bypass prek.
  *
  * Note: PATH shims are bypassable via explicit command paths. To close that gap
  * for the Python workflows, this extension also blocks recognized disallowed
