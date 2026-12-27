@@ -22,7 +22,7 @@ Usage notes:
 - Be sure to prefix the file with the following text:
 
 ```
-# `AGENTS.md`
+# AGENTS.md
 
 This file provides guidance to Pi / OpenCode / Claude Code / OpenAI Codex / Gemini CLI or similar when working with code in this repository.
 ```
