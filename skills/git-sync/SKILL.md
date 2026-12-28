@@ -18,7 +18,7 @@ Update the current branch from a branch on `origin`, preserving local work throu
 
 1. **Inspect the repository before changing anything.**
 
-   ```bash
+   ```sh
    git status --short --branch
    git branch --show-current
    git rev-parse HEAD
@@ -32,7 +32,7 @@ Update the current branch from a branch on `origin`, preserving local work throu
 
    Otherwise, note the current stash head if one exists, then run:
 
-   ```bash
+   ```sh
    git stash push --include-untracked -m "pi git-sync: <current-branch> <- <target>"
    git rev-parse --verify refs/stash
    ```
@@ -41,13 +41,13 @@ Update the current branch from a branch on `origin`, preserving local work throu
 
 3. **Fetch and resolve the exact target.**
 
-   ```bash
+   ```sh
    git fetch origin
    ```
 
    For a named target, verify the corresponding `refs/remotes/origin/...` commit after fetching. For an omitted target, run:
 
-   ```bash
+   ```sh
    git symbolic-ref --quiet --short refs/remotes/origin/HEAD
    git rev-parse --verify refs/remotes/origin/main
    git rev-parse --verify refs/remotes/origin/master
@@ -59,13 +59,13 @@ Update the current branch from a branch on `origin`, preserving local work throu
 
    For `rebase`, replay the current branch's local commits onto the target:
 
-   ```bash
+   ```sh
    git rebase <origin/branch>
    ```
 
    For `merge`, merge the target into the current branch:
 
-   ```bash
+   ```sh
    git merge --no-edit <origin/branch>
    ```
 
@@ -83,7 +83,7 @@ Update the current branch from a branch on `origin`, preserving local work throu
 
    Skip this step when no stash was created. Otherwise apply the recorded commit, not an assumed `stash@{0}`:
 
-   ```bash
+   ```sh
    git stash apply --index <STASH_COMMIT>
    ```
 
@@ -93,7 +93,7 @@ Update the current branch from a branch on `origin`, preserving local work throu
 
    Only after all stashed changes are restored, find the stash entry whose hash still equals `STASH_COMMIT`:
 
-   ```bash
+   ```sh
    git stash list --format='%gd %H'
    git stash drop "stash@{n}"
    ```

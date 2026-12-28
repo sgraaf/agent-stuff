@@ -25,13 +25,13 @@ Example:
 
 From this skill's directory, run:
 
-```bash
+```sh
 bash scripts/checkout.sh <repo> --path-only
 ```
 
 Examples:
 
-```bash
+```sh
 bash scripts/checkout.sh mitsuhiko/minijinja --path-only
 bash scripts/checkout.sh github.com/mitsuhiko/minijinja --path-only
 bash scripts/checkout.sh https://github.com/mitsuhiko/minijinja --path-only
@@ -52,7 +52,7 @@ The script will:
 - Default behavior is **throttled refresh** (every 5 minutes) to avoid unnecessary network calls.
 - Force immediate refresh with:
 
-```bash
+```sh
 bash scripts/checkout.sh <repo> --force-update --path-only
 ```
 

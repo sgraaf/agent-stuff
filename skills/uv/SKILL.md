@@ -5,7 +5,7 @@ description: "Use `uv` instead of pip/python/venv. Run scripts with `uv run scri
 
 ## Quick Reference
 
-```bash
+```sh
 uv run script.py                   # Run a script
 uv run --with requests script.py   # Run with ad-hoc dependency
 uv run python -m ast foo.py >/dev/null  # Verify syntax without writing __pycache__

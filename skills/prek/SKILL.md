@@ -7,7 +7,7 @@ Use `prek` instead of `pre-commit` for all Git hook work, including running, ins
 
 ## Quick Reference
 
-```bash
+```sh
 prek run --all-files                           # Run every hook on all tracked files
 prek run --files README.md skills/prek/SKILL.md  # Run hooks on specific files
 prek run --directory skills                    # Run hooks on tracked files under a directory
@@ -23,20 +23,20 @@ prek cache clean                               # Remove all cached data
 
 Run the complete hook suite before committing:
 
-```bash
+```sh
 prek run --all-files
 ```
 
 Limit the run to explicit files or to tracked files under a directory:
 
-```bash
+```sh
 prek run --files path/to/file.py path/to/other-file.py
 prek run --directory path/to/directory
 ```
 
 Use hook selection, dry runs, and failure output to narrow down or diagnose problems:
 
-```bash
+```sh
 prek run --all-files --fail-fast --show-diff-on-failure
 prek run --all-files --dry-run
 prek --verbose run --all-files
@@ -48,7 +48,7 @@ Use `prek list` to inspect configured hooks and `prek validate-config` to valida
 
 Install the Git hook shims:
 
-```bash
+```sh
 prek install
 ```
 
@@ -56,7 +56,7 @@ Use `prek install --force` only when existing hook files should be overwritten.
 
 Bump the configured repository revisions:
 
-```bash
+```sh
 prek update
 ```
 
@@ -64,7 +64,7 @@ Review the resulting configuration changes and rerun `prek run --all-files`. Use
 
 ## Inspect and Clean the Cache
 
-```bash
+```sh
 prek cache dir    # Locate the cache
 prek cache size   # Measure cached data
 prek cache gc     # Remove unused repositories, environments, and other data

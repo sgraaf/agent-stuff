@@ -2,7 +2,7 @@
 
 ## Basic Usage
 
-```bash
+```sh
 uv run script.py                   # Run a script
 uv run script.py arg1 arg2         # With arguments
 uv run --python 3.12 script.py     # Specific Python version
@@ -11,7 +11,7 @@ echo 'print("hi")' | uv run -      # From stdin
 
 In a project directory, use `--no-project` to skip installing the project:
 
-```bash
+```sh
 uv run --no-project script.py
 ```
 
@@ -19,13 +19,13 @@ uv run --no-project script.py
 
 Use the AST parser instead of `python -m py_compile`:
 
-```bash
+```sh
 uv run python -m ast script.py >/dev/null
 ```
 
 ## Ad-hoc Dependencies
 
-```bash
+```sh
 uv run --with requests script.py
 uv run --with 'requests>2,<3' script.py
 uv run --with requests --with rich script.py
@@ -52,14 +52,14 @@ Then just: `uv run script.py`
 
 ### Managing Dependencies
 
-```bash
+```sh
 uv init --script example.py --python 3.12   # Create script with metadata
 uv add --script example.py requests rich    # Add dependencies
 ```
 
 ### Alternative Index
 
-```bash
+```sh
 uv add --index "https://example.com/simple" --script example.py requests
 ```
 
@@ -72,7 +72,7 @@ Adds to metadata:
 
 ## Locking Dependencies
 
-```bash
+```sh
 uv lock --script example.py  # Creates example.py.lock
 ```
 
@@ -100,7 +100,7 @@ import httpx
 print(httpx.get("https://example.com"))
 ```
 
-```bash
+```sh
 chmod +x myscript
 ./myscript
 ```
