@@ -18,32 +18,38 @@ pi install /path/to/agent-stuff
 
 ## Contents
 
-| Path | Description |
-| --- | --- |
-| `extensions/answer.ts` | `/answer [provider/]model` and `ctrl+.` extract questions from the last assistant message into an interactive Q&A flow, using `mistral-5-nano` by default. |
-| `extensions/btw.ts` | `/btw` opens a scrollable right-half side chat, `/btw <question>` asks immediately, `/btw inject` folds a summary into the main chat, and `/btw reset` clears the side thread. |
-| `extensions/continue.ts` | `shift+alt+enter` sends a literal `continue` prompt only while the agent is fully idle; it never steers or queues a message mid-run. |
-| `extensions/files.ts` | `/files` and `ctrl+shift+o` browse Git and session-referenced files with reveal, open, edit, and diff actions; `ctrl+shift+r` reveals the latest existing file reference in the file manager. |
-| `extensions/git-sync.ts` | `/git-sync [rebase\|merge] [branch]` selects an `origin` target and integration strategy, then dispatches the `git-sync` skill; the target defaults to `pi.gitSync.target`, `origin/HEAD`, or the `main`/`master` fallback. |
-| `extensions/prompt-editor.ts` | `/mode`, `ctrl+shift+m`, and `ctrl+space` manage persistent model/thinking modes with editor-border labels and cross-session prompt history. |
-| `extensions/shell/index.ts` | Overrides `bash` to route Python, pip, and Poetry workflows through `uv` and delegate `pre-commit` to `prek`, using extension-local shared shims and spawn-time blocks. |
-| `extensions/subagent.ts` | Runs one delegated task at a time in an observable tmux-backed Pi child, with live pane previews, attach/capture/cleanup commands, model overrides, and preserved child sessions. |
-| `extensions/todos.ts` | `/todos` opens a searchable todo manager and the `todo` tool manages file-backed tasks with assignments, locking, and garbage collection in `<CONFIG_DIR_NAME>/todos` (`.pi/todos` by default) or `PI_TODO_PATH`. |
-| `extensions/trust-github-repos.ts` | Automatically trusts and remembers GitHub checkouts owned by `sgraaf` when every `origin` URL matches, before project-local resources load. |
-| `extensions/unified-edit.ts` | Replaces `edit` with one text payload for multi-file marked row scripts or Codex/apply_patch-style patches, with preflight validation, diff previews, and per-file mutation queues. |
-| `extensions/whimsical.ts` | Replaces the default working message with a random whimsical phrase at each turn and restores the default at turn end. |
-| `prompts/code-simplify-python.md` | Defines `/code-simplify-python [scope]` to load the `code-simplify-python` skill and simplify the specified Python code, defaulting to recently changed code, without changing behaviour. |
-| `prompts/commit.md` | Defines `/commit [extra guidance]` to load the `commit` skill and commit staged changes plus any files named in the guidance, without pushing. |
-| `prompts/cut-release-python.md` | Defines `/cut-release-python [major\|minor\|patch\|<version>]` to prepare a Python release, finalize `CHANGELOG.md`, and create a local commit and tag without pushing. |
-| `prompts/init.md` | Defines `/init` to analyze the codebase and create or update `AGENTS.md` with commonly used commands and high-level architecture guidance. |
-| `prompts/start-dev-cycle.md` | Defines `/start-dev-cycle` to add an `Unreleased` section with a compare URL to `CHANGELOG.md`, then stage and commit the change locally without pushing. |
-| `skills/commit/SKILL.md` | Creates Git commits or writes commit messages with concise, imperative subjects; supports staged-only and caller-specified-file commits, and is intended for `/commit`. |
-| `skills/code-simplify-python/SKILL.md` | Simplifies working Python into clear, modern, Pythonic code while preserving behavior, guided by PEP 20, PEP 8, relevant Python standards, and Python-specific idioms. |
-| `skills/frontend-design/SKILL.md` | Designs and reviews restrained web interfaces with motivated visual choices, grounded palettes, literal copy, and no decorative noise or generic AI styling. |
-| `skills/git-sync/SKILL.md` | Stashes local work, fetches and rebases or merges the current branch from an `origin` branch, restores the stash, and resolves conflicts; used by `/git-sync`. |
-| `skills/librarian/SKILL.md` | Caches and refreshes remote Git repositories from any host under `~/.cache/git-repos`, preserving SSH origins and reusing clean checkouts with throttled fetches and safe fast-forwards. |
-| `skills/prek/SKILL.md` | Runs, installs, updates, and debugs Git hooks with `prek`, including file-scoped runs and hook-cache inspection and cleanup; replaces `pre-commit`. |
-| `skills/uv/SKILL.md` | Runs Python and manages dependencies with `uv`, using PEP 723 inline metadata, `uv_build`, and this package's blocked-command and Python 3.12 conventions. |
+### Extensions
+
+- [`answer.ts`](extensions/answer.ts): `/answer [provider/]model` and `ctrl+.` extract questions from the last assistant message into an interactive Q&A flow, using `mistral-5-nano` by default.
+- [`btw.ts`](extensions/btw.ts): `/btw` opens a scrollable right-half side chat, `/btw <question>` asks immediately, `/btw inject` folds a summary into the main chat, and `/btw reset` clears the side thread.
+- [`continue.ts`](extensions/continue.ts): `shift+alt+enter` sends a literal `continue` prompt only while the agent is fully idle; it never steers or queues a message mid-run.
+- [`files.ts`](extensions/files.ts): `/files` and `ctrl+shift+o` browse Git and session-referenced files with reveal, open, edit, and diff actions; `ctrl+shift+r` reveals the latest existing file reference in the file manager.
+- [`git-sync.ts`](extensions/git-sync.ts): `/git-sync [rebase\|merge] [branch]` selects an `origin` target and integration strategy, then dispatches the `git-sync` skill; the target defaults to `pi.gitSync.target`, `origin/HEAD`, or the `main`/`master` fallback.
+- [`prompt-editor.ts`](extensions/prompt-editor.ts): `/mode`, `ctrl+shift+m`, and `ctrl+space` manage persistent model/thinking modes with editor-border labels and cross-session prompt history.
+- [`shell/index.ts`](extensions/shell/index.ts): Overrides `bash` to route Python, pip, and Poetry workflows through `uv` and delegate `pre-commit` to `prek`, using extension-local shared shims and spawn-time blocks.
+- [`subagent.ts`](extensions/subagent.ts): Runs one delegated task at a time in an observable tmux-backed Pi child, with live pane previews, attach/capture/cleanup commands, model overrides, and preserved child sessions.
+- [`todos.ts`](extensions/todos.ts): `/todos` opens a searchable todo manager and the `todo` tool manages file-backed tasks with assignments, locking, and garbage collection in `<CONFIG_DIR_NAME>/todos` (`.pi/todos` by default) or `PI_TODO_PATH`.
+- [`trust-github-repos.ts`](extensions/trust-github-repos.ts): Automatically trusts and remembers GitHub checkouts owned by `sgraaf` when every `origin` URL matches, before project-local resources load.
+- [`unified-edit.ts`](extensions/unified-edit.ts): Replaces `edit` with one text payload for multi-file marked row scripts or Codex/apply_patch-style patches, with preflight validation, diff previews, and per-file mutation queues.
+- [`whimsical.ts`](extensions/whimsical.ts): Replaces the default working message with a random whimsical phrase at each turn and restores the default at turn end.
+
+### Prompt templates
+
+- [`code-simplify-python.md`](prompts/code-simplify-python.md): Defines `/code-simplify-python [scope]` to load the `code-simplify-python` skill and simplify the specified Python code, defaulting to recently changed code, without changing behaviour.
+- [`commit.md`](prompts/commit.md): Defines `/commit [extra guidance]` to load the `commit` skill and commit staged changes plus any files named in the guidance, without pushing.
+- [`cut-release-python.md`](prompts/cut-release-python.md): Defines `/cut-release-python [major\|minor\|patch\|<version>]` to prepare a Python release, finalize `CHANGELOG.md`, and create a local commit and tag without pushing.
+- [`init.md`](prompts/init.md): Defines `/init` to analyze the codebase and create or update `AGENTS.md` with commonly used commands and high-level architecture guidance.
+- [`start-dev-cycle.md`](prompts/start-dev-cycle.md): Defines `/start-dev-cycle` to add an `Unreleased` section with a compare URL to `CHANGELOG.md`, then stage and commit the change locally without pushing.
+
+### Skills
+
+- [`commit`](skills/commit/SKILL.md): Creates Git commits or writes commit messages with concise, imperative subjects; supports staged-only and caller-specified-file commits, and is intended for `/commit`.
+- [`code-simplify-python`](skills/code-simplify-python/SKILL.md): Simplifies working Python into clear, modern, Pythonic code while preserving behavior, guided by PEP 20, PEP 8, relevant Python standards, and Python-specific idioms.
+- [`frontend-design`](skills/frontend-design/SKILL.md): Designs and reviews restrained web interfaces with motivated visual choices, grounded palettes, literal copy, and no decorative noise or generic AI styling.
+- [`git-sync`](skills/git-sync/SKILL.md): Stashes local work, fetches and rebases or merges the current branch from an `origin` branch, restores the stash, and resolves conflicts; used by `/git-sync`.
+- [`librarian`](skills/librarian/SKILL.md): Caches and refreshes remote Git repositories from any host under `~/.cache/git-repos`, preserving SSH origins and reusing clean checkouts with throttled fetches and safe fast-forwards.
+- [`prek`](skills/prek/SKILL.md): Runs, installs, updates, and debugs Git hooks with `prek`, including file-scoped runs and hook-cache inspection and cleanup; replaces `pre-commit`.
+- [`uv`](skills/uv/SKILL.md): Runs Python and manages dependencies with `uv`, using PEP 723 inline metadata, `uv_build`, and this package's blocked-command and Python 3.12 conventions.
 
 ## Credits
 
