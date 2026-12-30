@@ -39,6 +39,7 @@ pi install /path/to/agent-stuff
 - [`commit.md`](prompts/commit.md): Defines `/commit [extra guidance]` to load the `commit` skill and commit staged changes plus any files named in the guidance, without pushing.
 - [`cut-release-python.md`](prompts/cut-release-python.md): Defines `/cut-release-python [major\|minor\|patch\|<version>]` to prepare a Python release, finalize `CHANGELOG.md`, and create a local commit and tag without pushing.
 - [`init.md`](prompts/init.md): Defines `/init` to analyze the codebase and create or update `AGENTS.md` with commonly used commands and high-level architecture guidance.
+- [`pr-description.md`](prompts/pr-description.md): Defines `/pr-description` to load the `pr-description` skill and draft a single-paragraph Pull Request or Merge Request body from the current branch's complete diff, without creating the PR/MR.
 - [`start-dev-cycle.md`](prompts/start-dev-cycle.md): Defines `/start-dev-cycle` to add an `Unreleased` section with a compare URL to `CHANGELOG.md`, then stage and commit the change locally without pushing.
 
 ### Skills
@@ -49,6 +50,7 @@ pi install /path/to/agent-stuff
 - [`git-sync`](skills/git-sync/SKILL.md): Stashes local work, fetches and rebases or merges the current branch from an `origin` branch, restores the stash, and resolves conflicts; used by `/git-sync`.
 - [`librarian`](skills/librarian/SKILL.md): Caches and refreshes remote Git repositories from any host under `~/.cache/git-repos`, preserving SSH origins and reusing clean checkouts with throttled fetches and safe fast-forwards.
 - [`prek`](skills/prek/SKILL.md): Runs, installs, updates, and debugs Git hooks with `prek`, including file-scoped runs and hook-cache inspection and cleanup; replaces `pre-commit`.
+- [`pr-description`](skills/pr-description/SKILL.md): Drafts a single-paragraph Pull Request or Merge Request body by reviewing every committed change from the current branch's merge base with its `origin` base branch to `HEAD`; intended for `/pr-description`.
 - [`uv`](skills/uv/SKILL.md): Runs Python and manages dependencies with `uv`, using PEP 723 inline metadata, `uv_build`, and this package's blocked-command and Python 3.12 conventions.
 
 ## Credits
