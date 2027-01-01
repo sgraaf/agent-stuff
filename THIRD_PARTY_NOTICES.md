@@ -2,9 +2,9 @@
 
 This package contains adaptations of third-party works. Those works retain their original licenses.
 
-## `skills/code-simplify-python/SKILL.md`
+## `skills/code-simplify-python/`
 
-Adapted from Addy Osmani's [`code-simplification/SKILL.md`](https://github.com/addyosmani/agent-skills/blob/main/skills/code-simplification/SKILL.md) in [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills). The original MIT license notice is reproduced below.
+The skill and its reference files are adapted from Addy Osmani's [`code-simplification/SKILL.md`](https://github.com/addyosmani/agent-skills/blob/main/skills/code-simplification/SKILL.md) in [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills). The original MIT license notice is reproduced below.
 
 ```text
 MIT License

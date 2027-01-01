@@ -1,7 +1,9 @@
 ---
 name: uv
-description: "Use `uv` instead of pip/python/venv. Run scripts with `uv run script.py`, add deps with `uv add`, use inline script metadata for standalone scripts."
+description: "Use when running Python scripts or managing dependencies with uv instead of pip or venv. Covers PEP 723 scripts, uv_build, and repository conventions."
 ---
+
+# uv
 
 ## Quick Reference
 

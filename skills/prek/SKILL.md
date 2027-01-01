@@ -1,7 +1,9 @@
 ---
 name: prek
-description: "Use `prek`, the Rust reimplementation of `pre-commit`, for all Git hook work. Use whenever hooks must be run, installed, updated, or debugged before a commit, and whenever the command would otherwise be `pre-commit`."
+description: "Use when working with Git hooks through prek, the Rust reimplementation of pre-commit. Run, install, update, debug, and manage caches."
 ---
+
+# prek
 
 Use `prek` instead of `pre-commit` for all Git hook work, including running, installing, updating, and debugging hooks before a commit.
 

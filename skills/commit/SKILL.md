@@ -1,7 +1,9 @@
 ---
 name: commit
-description: "Create Git commits or write commit messages with concise, imperative subjects. Use when the user asks to commit staged changes, asks for a commit message, or runs /commit."
+description: "Use when creating a Git commit or writing a commit message, including /commit. Write concise imperative subjects and respect staging and file limits."
 ---
+
+# Commit
 
 Create a git commit for the current changes, or write a commit message without committing, using only a concise, imperative subject. If the caller names files or globs, limit the commit to those files.
 

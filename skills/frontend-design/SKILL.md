@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: "Design and build web frontends where every visual choice is motivated: grounded palettes, whitespace and type instead of container soup, state badges only for exceptional state, literal user-facing copy, no emoji decoration, and no purple aurora gradients. Use when designing or building a new web page, screen, component, dashboard, or landing page; when a generated UI looks generic or AI-made; or when reviewing frontend work for decorative noise, leaked implementation copy, fake telemetry, card nesting, eyebrow labels, or marketing voice."
+description: "Use when designing, building, or reviewing web UIs, especially generic AI-generated ones. Favor accessible, domain-appropriate design over decoration."
 ---
 
 # Frontend design

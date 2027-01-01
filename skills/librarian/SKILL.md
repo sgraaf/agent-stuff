@@ -1,7 +1,9 @@
 ---
 name: librarian
-description: "Cache and refresh remote git repositories under ~/.cache/git-repos/<host>/<org>/<repo> so future references can reuse a local copy. Use this skill when the user points you to a remote git repository as reference or you encountered a remote git repo through other means."
+description: "Use when given a remote Git repository to reference. Cache and refresh reusable checkouts under ~/.cache/git-repos/HOST/ORG/REPO for later use."
 ---
+
+# Librarian
 
 Use this skill when the user points you to a remote Git repository (HTTP(S) or SSH URLs, scp-like references such as `git@host:org/repo`, or `owner/repo` shorthand). Any Git host is supported.
 

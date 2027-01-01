@@ -57,7 +57,7 @@ pi install /path/to/agent-stuff
 
 Adapted resources retain their original licenses. Full third-party license notices are reproduced in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-- [`skills/code-simplify-python/SKILL.md`](skills/code-simplify-python/SKILL.md), adapted from Addy Osmani's [`code-simplification/SKILL.md`](https://github.com/addyosmani/agent-skills/blob/main/skills/code-simplification/SKILL.md), licensed under [MIT](https://github.com/addyosmani/agent-skills/blob/main/LICENSE):
+- [`skills/code-simplify-python/`](skills/code-simplify-python/), adapted from Addy Osmani's [`code-simplification/SKILL.md`](https://github.com/addyosmani/agent-skills/blob/main/skills/code-simplification/SKILL.md), licensed under [MIT](https://github.com/addyosmani/agent-skills/blob/main/LICENSE):
   - **Behavioural deviations:** the skill is restricted to Python, requires checking supported Python versions and project tool configuration, and explicitly verifies exception, iterator, resource-management, and asynchronous semantics.
   - **Design deviations:** the skill is renamed `code-simplify-python`; all examples are Python; non-Python guidance is removed; and canonical PEP 20/PEP 8 direction, a relevant PEP map, Python idioms, and Python-specific guidance are added.
 - The following resources are adapted from [Armin Ronacher's `agent-stuff`](https://github.com/mitsuhiko/agent-stuff), licensed under [Apache-2.0](https://github.com/mitsuhiko/agent-stuff/blob/main/LICENSE):

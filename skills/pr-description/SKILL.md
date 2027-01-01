@@ -1,6 +1,6 @@
 ---
 name: pr-description
-description: "Draft a single-paragraph body for a Pull Request or Merge Request from all changes on the current branch. Use when asked to write a PR/MR description or body, or when running /pr-description."
+description: "Use when asked to draft a PR or MR description, including /pr-description. Write one paragraph covering all committed changes on the current branch."
 ---
 
 # Pull Request / Merge Request description

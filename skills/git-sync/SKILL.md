@@ -1,6 +1,6 @@
 ---
 name: git-sync
-description: "Stash staged and unstaged changes, update the current branch from origin's default or a named remote branch using rebase or merge, restore the stash, and resolve conflicts. Use when asked to sync, update, merge, or rebase a branch onto main, master, develop, or another remote branch, or when running /git-sync."
+description: "Use when syncing, merging, or rebasing the current branch from a remote branch, including /git-sync. Preserve local work throughout."
 ---
 
 # Git sync
